@@ -77,12 +77,11 @@ It imports into Smartsheet: header on row 1, no merged cells, real dates.
 
 ---
 
-## 2. The Data Migration Toolkit — $39 (Mike to confirm)
+## 2. The Data Migration Toolkit — $39
 
-⚠️ **Price is not confirmed.** $39 is the drafted figure, not a decision. It
-sits just above The Data Migration Playbook at $29, which reads right: the book
-is the method, the toolkit is the artefacts, and somebody who wants both is a
-consultant with a company card.
+**Price confirmed by Mike 2026-07-31.** It sits just above The Data Migration
+Playbook at $29, which reads right: the book is the method, the toolkit is the
+artefacts, and somebody who wants both is a consultant with a company card.
 
 | Field | Value |
 |---|---|
