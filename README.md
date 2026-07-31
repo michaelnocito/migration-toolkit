@@ -14,6 +14,17 @@ Writes both workbooks into `dist/`:
 | `Data-Migration-Toolkit-TEMPLATE.xlsx` | Blank, with one blue example row per tab |
 | `Data-Migration-Toolkit-WORKED-EXAMPLE.xlsx` | A full engagement, mid-cutover |
 
+## The shareable PDF
+
+```
+python build_pdf.py
+```
+
+Writes `dist/Data-Migration-Toolkit.pdf`, nine landscape pages built from the
+worked example. Page 1 stands alone as a one-page summary, the rest shows every
+tab. This is for application forms and email threads that will only take one
+attachment; the workbook is still the tool.
+
 ## The two rules the build follows
 
 **1. The plan follows the articles.** The task list is the eight stages from
