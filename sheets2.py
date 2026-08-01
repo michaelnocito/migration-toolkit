@@ -183,30 +183,38 @@ def sheet_exceptions(wb, worked):
         worked=worked, validate=('G', '"Open,Resolved,Accepted,Excluded"'))
 
 
+def gate_dates():
+    """Gate dates come from the plan, so the two tabs cannot drift apart."""
+    return {r['id'].split('.')[0]: r['finish'] for r in schedule() if r['gate']}
+
+
 def sheet_gates(wb, worked):
+    g = gate_dates()
     return _tab(
         wb, 'Gate Sign-off',
         ['Gate', 'Stage', 'What is being signed', 'Signed by', 'Role', 'Date', 'Evidence held'],
         [10, 34, 46, 22, 20, 13, 34],
         example=['G1', 'Stage 1 — Kickoff and Scope', 'The signed scope, including the exclusion list',
-                 'Name', ROLES['cpm'], date(2026, 3, 13), 'Email, saved to 01-scope'],
+                 'Name', ROLES['cpm'], g['1'], 'Email, saved to 01-scope'],
         real=[
             ['G1', 'Stage 1 — Kickoff and Scope', 'Scope, including the exclusion list',
-             'A. Reyes', ROLES['cpm'], date(2026, 3, 13), 'Email, saved to 01-scope'],
+             'A. Reyes', ROLES['cpm'], g['1'], 'Email, saved to 01-scope'],
             ['G2', 'Stage 2 — Profile the Source', 'Profiling report and the decisions taken from it',
-             'A. Reyes', ROLES['cpm'], date(2026, 3, 27), 'Report v1.2, countersigned'],
+             'A. Reyes', ROLES['cpm'], g['2'], 'Report v1.2, countersigned'],
             ['G3', 'Stage 3 — Map the Fields', 'The field map, version frozen',
-             'J. Okafor', ROLES['cdo'], date(2026, 4, 24), 'Map v3.0 signed. Working copy kept separate.'],
+             'J. Okafor', ROLES['cdo'], g['3'], 'Map v3.0 signed. Working copy kept separate.'],
             ['G4', 'Stage 4 — Clean and De-dupe', 'Exception list closed or formally accepted',
-             'J. Okafor', ROLES['cdo'], date(2026, 5, 11), 'Exception sheet, 8 items, all answered'],
+             'J. Okafor', ROLES['cdo'], g['4'], 'Exception sheet, 8 items, all answered'],
             ['G5', 'Stage 5 — The Dry Run', 'Clean reconciliation in the sandbox',
-             'Migration Lead', ROLES['lead'], date(2026, 5, 20), 'Reconciliation tab, all Pass'],
+             'Migration Lead', ROLES['lead'], g['5'], 'Reconciliation tab, all Pass'],
             ['G6', 'Stage 6 — User Acceptance Testing', 'UAT passed by the people who tested',
-             'A. Reyes', ROLES['cpm'], date(2026, 6, 3), 'Sign-off sheet, 6 testers'],
+             'A. Reyes', ROLES['cpm'], g['6'], 'Sign-off sheet, 6 testers'],
+            # Stage 7 is still In Progress in the plan, so this gate is not signed yet.
             ['G7', 'Stage 7 — Freeze, Cutover, Bridge', 'Go-live accepted',
-             'A. Reyes', ROLES['cpm'], date(2026, 6, 12), 'Post-load reconciliation, all Pass'],
+             '', ROLES['cpm'], None,
+             f'Pending. Post-load reconciliation runs to {g["7"]:%d %B}.'],
             ['G8', 'Stage 8 — Hypercare and Close', 'Project closed and handed to Support',
-             '', ROLES['cs'], None, 'Pending. Hypercare window ends 10 July.'],
+             '', ROLES['cs'], None, f'Pending. Hypercare closes {g["8"]:%d %B}.'],
         ],
         worked=worked)
 

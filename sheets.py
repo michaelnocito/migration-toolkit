@@ -163,6 +163,11 @@ def sheet_plan(wb, rows, worked):
     return r - 1
 
 
+def _go_live():
+    """Read go-live off the plan rather than restating it, so it cannot drift."""
+    return next(r['finish'] for r in schedule() if r['id'] == '7.6')
+
+
 def sheet_overview(wb, worked, last_row):
     ws = wb.create_sheet('Overview', 0)
     ws.column_dimensions['A'].width = 36
@@ -176,7 +181,7 @@ def sheet_overview(wb, worked, last_row):
              ('Scope', 'Seven years of records, plus paper' if worked else 'What is in scope'),
              ('Migration lead', ROLES['lead']),
              ('Kickoff', KICKOFF if worked else None),
-             ('Target go-live', date(2026, 6, 12) if worked else None)]
+             ('Target go-live', _go_live() if worked else None)]
     r = 3
     for k, v in facts:
         ws.cell(row=r, column=1, value=k).font = BODY_B

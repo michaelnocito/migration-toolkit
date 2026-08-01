@@ -26,6 +26,7 @@ from build_toolkit import (
     H1, H2, BODY, BODY_B, SMALL, FILLIN, BORDER, WRAP,
     style_header, write_row,
 )
+from sheets2 import gate_dates
 
 GATES = [
     ('G1', 'Stage 1 — Kickoff and Scope', 'Scope, including the exclusion list'),
@@ -38,15 +39,19 @@ GATES = [
     ('G8', 'Stage 8 — Hypercare and Close', 'Project closed and handed to Support'),
 ]
 
+# Dates come from the plan in build_toolkit, so this sheet and the toolkit
+# always tell the same story.
+_G = gate_dates()
+
 FILLED = [
-    ('A. Reyes', ROLES['cpm'], date(2026, 3, 13), 'Email, saved to 01-scope'),
-    ('A. Reyes', ROLES['cpm'], date(2026, 3, 27), 'Report v1.2, countersigned'),
-    ('J. Okafor', ROLES['cdo'], date(2026, 4, 24), 'Map v3.0. Working copy kept separate.'),
-    ('J. Okafor', ROLES['cdo'], date(2026, 5, 11), 'Exception sheet, 8 items, all answered'),
-    ('Migration Lead', ROLES['lead'], date(2026, 5, 20), 'Reconciliation, every row Pass'),
-    ('A. Reyes', ROLES['cpm'], date(2026, 6, 3), 'Sign-off sheet, 6 testers'),
-    ('A. Reyes', ROLES['cpm'], date(2026, 6, 12), 'Post-load reconciliation, every row Pass'),
-    ('', ROLES['cs'], None, 'Pending. Hypercare window ends 10 July.'),
+    ('A. Reyes', ROLES['cpm'], _G['1'], 'Email, saved to 01-scope'),
+    ('A. Reyes', ROLES['cpm'], _G['2'], 'Report v1.2, countersigned'),
+    ('J. Okafor', ROLES['cdo'], _G['3'], 'Map v3.0. Working copy kept separate.'),
+    ('J. Okafor', ROLES['cdo'], _G['4'], 'Exception sheet, 8 items, all answered'),
+    ('Migration Lead', ROLES['lead'], _G['5'], 'Reconciliation, every row Pass'),
+    ('A. Reyes', ROLES['cpm'], _G['6'], 'Sign-off sheet, 6 testers'),
+    ('', ROLES['cpm'], None, f'Pending. Post-load reconciliation runs to {_G["7"]:%d %B}.'),
+    ('', ROLES['cs'], None, f'Pending. Hypercare closes {_G["8"]:%d %B}.'),
 ]
 
 HEADERS = ['Gate', 'Stage', 'What is being signed', 'Signed by', 'Role',
