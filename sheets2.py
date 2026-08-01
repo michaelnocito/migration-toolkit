@@ -13,7 +13,7 @@ from openpyxl import Workbook
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from build_toolkit import (
-    OUT, ROLES, schedule,
+    OUT, ROLES, schedule, business_days,
     H2, BODY, BODY_B, SMALL, FILLIN, HEAD, HEAD_FILL, BORDER,
     style_header, write_row,
 )
@@ -43,46 +43,63 @@ def _tab(wb, name, headers, widths, example, real, worked, validate=None):
     return ws
 
 
+def task_window(tid):
+    """The start and finish of one task in the plan."""
+    r = next(r for r in schedule() if r['id'] == tid)
+    return r['start'], r['finish']
+
+
+def raised(tid):
+    """An action is raised when its task starts."""
+    return task_window(tid)[0]
+
+
+def due(tid, plus=0):
+    """An action is due when its task finishes, or a few days after."""
+    d = task_window(tid)[1]
+    return business_days(d, plus) if plus else d
+
+
 def sheet_action_log(wb, worked):
     return _tab(
         wb, 'Action Log',
         ['Action ID', 'Date raised', 'Source', 'Related Task ID', 'Action or decision needed',
          'Owner', 'Status', 'Due', 'Resolution / notes'],
         [10, 12, 20, 14, 52, 22, 13, 12, 46],
-        example=['A001', date(2026, 3, 4), 'Kickoff meeting', '1.6',
+        example=['A001', raised('1.6'), 'Kickoff meeting', '1.6',
                  'Client to send the legacy systems list and a sample export',
-                 ROLES['cit'], 'Open', date(2026, 3, 11), ''],
+                 ROLES['cit'], 'Open', due('1.6'), ''],
         real=[
-            ['A001', date(2026, 3, 3), 'Internal handoff', '1.1',
+            ['A001', raised('1.1'), 'Internal handoff', '1.1',
              'Sales to share the signed scope and the promises log',
-             ROLES['sales'], 'Done', date(2026, 3, 5), 'Received 5 Mar. Two promises not in scope, logged as CR-01.'],
-            ['A002', date(2026, 3, 4), 'Kickoff meeting', '1.6',
+             ROLES['sales'], 'Done', due('1.1'), 'Received. Two promises not in scope, logged as CR-01.'],
+            ['A002', raised('1.6'), 'Kickoff meeting', '1.6',
              'Client to send the legacy systems list and a sample export',
-             ROLES['cit'], 'Done', date(2026, 3, 11), 'Export method proven 10 Mar.'],
-            ['A003', date(2026, 3, 4), 'Kickoff meeting', '1.3',
+             ROLES['cit'], 'Done', due('1.6'), 'Export method proven.'],
+            ['A003', raised('1.3'), 'Kickoff meeting', '1.3',
              'Name the one person who decides on data questions',
-             ROLES['cpm'], 'Done', date(2026, 3, 6), 'Client Data Owner named. Saved a fortnight later.'],
-            ['A004', date(2026, 3, 17), 'Profiling', '2.3',
+             ROLES['cpm'], 'Done', due('1.3'), 'Client Data Owner named. Saved a fortnight later.'],
+            ['A004', raised('2.3'), 'Profiling', '2.3',
              'Decide what happens to the 1,204 records with no date of birth',
-             ROLES['cdo'], 'Done', date(2026, 3, 24), 'Move with the field blank. Flagged for post go-live cleanup.'],
-            ['A005', date(2026, 3, 19), 'Profiling', '2.3',
+             ROLES['cdo'], 'Done', due('2.3'), 'Move with the field blank. Flagged for post go-live cleanup.'],
+            ['A005', raised('2.3'), 'Profiling', '2.3',
              'Confirm records before 2019 are archive only and not migrating',
-             ROLES['cpm'], 'Done', date(2026, 3, 25), 'Confirmed. Cut the volume by about a third.'],
-            ['A006', date(2026, 4, 2), 'Email', '3.3',
+             ROLES['cpm'], 'Done', due('2.3'), 'Confirmed. Cut the volume by about a third.'],
+            ['A006', raised('3.3'), 'Email', '3.3',
              'Decide the unique ID format: client number or record number',
-             ROLES['cdo'], 'Done', date(2026, 4, 8), 'Client number. It is on the paper files too.'],
-            ['A007', date(2026, 4, 14), 'Call', 'DD.2',
+             ROLES['cdo'], 'Done', due('3.3'), 'Client number. It is on the paper files too.'],
+            ['A007', raised('DD.2'), 'Call', 'DD.2',
              'Approve the scanning vendor and the chain of custody document',
-             ROLES['cpm'], 'Done', date(2026, 4, 21), 'Approved. Custody log signed at each handover.'],
-            ['A008', date(2026, 5, 6), 'Dry run', '5.3',
+             ROLES['cpm'], 'Done', due('DD.2'), 'Approved. Custody log signed at each handover.'],
+            ['A008', raised('5.3'), 'Dry run', '5.3',
              'Loader silently truncates notes over 4,000 characters',
-             ROLES['lead'], 'Done', date(2026, 5, 12), 'Split into a linked note record. Logged in the loader notes.'],
-            ['A009', date(2026, 5, 21), 'UAT', '6.4',
+             ROLES['lead'], 'Done', due('5.3'), 'Split into a linked note record. Logged in the loader notes.'],
+            ['A009', raised('6.4'), 'UAT', '6.4',
              'Two testers report service type showing as blank on older records',
-             ROLES['lead'], 'Done', date(2026, 5, 27), 'Free-text variant missed by the picklist map. Rule added, reloaded.'],
-            ['A010', date(2026, 6, 15), 'Hypercare', '8.2',
+             ROLES['lead'], 'Done', due('6.4'), 'Free-text variant missed by the picklist map. Rule added, reloaded.'],
+            ['A010', raised('8.2'), 'Hypercare', '8.2',
              'Client asks for a count of documents loaded per year for their auditor',
-             ROLES['lead'], 'Open', date(2026, 6, 22), ''],
+             ROLES['lead'], 'Open', due('8.2'), ''],
         ],
         worked=worked, validate=('G', '"Open,Done,Blocked,Cancelled"'))
 
@@ -93,30 +110,30 @@ def sheet_change_requests(wb, worked):
         ['CR ID', 'Date raised', 'Raised by', 'What is being asked for', 'In signed scope?',
          'Impact on timeline', 'Impact on cost', 'Decision', 'Decided by', 'Date decided'],
         [8, 12, 20, 50, 15, 20, 16, 34, 20, 13],
-        example=['CR-01', date(2026, 3, 5), ROLES['cpm'],
+        example=['CR-01', raised('1.2'), ROLES['cpm'],
                  'Add a second legacy system that was not in the export',
                  'No', 'Plus 2 weeks', 'Plus 1 week effort',
-                 'Routed to the account owner, not absorbed', ROLES['sales'], date(2026, 3, 9)],
+                 'Routed to the account owner, not absorbed', ROLES['sales'], due('1.3')],
         real=[
-            ['CR-01', date(2026, 3, 5), ROLES['sales'],
+            ['CR-01', raised('1.2'), ROLES['sales'],
              'Sales promised a custom field for referral source that is not in the target',
              'No', 'None if done now', 'Half a day',
-             'Accepted. Small, and it was promised in the sale.', ROLES['cpm'], date(2026, 3, 9)],
-            ['CR-02', date(2026, 4, 9), ROLES['cdo'],
+             'Accepted. Small, and it was promised in the sale.', ROLES['cpm'], due('1.3')],
+            ['CR-02', raised('3.1'), ROLES['cdo'],
              'Migrate the scheduling history as well as the client and visit records',
              'No', 'Plus 3 weeks', 'Plus 2 weeks effort',
              'Two doors offered: move go-live, or defer to phase two. Client chose phase two.',
-             ROLES['cpm'], date(2026, 4, 15)],
-            ['CR-03', date(2026, 5, 4), ROLES['sme'],
+             ROLES['cpm'], due('3.1')],
+            ['CR-03', raised('3.4'), ROLES['sme'],
              'Keep the legacy note formatting exactly as it appears today',
              'No', 'Plus 1 week', 'Plus 3 days',
              'Declined. Explained what the target can and cannot hold, agreed plain text.',
-             ROLES['cpm'], date(2026, 5, 8)],
-            ['CR-04', date(2026, 5, 26), ROLES['cpm'],
+             ROLES['cpm'], due('3.4')],
+            ['CR-04', raised('4.4'), ROLES['cpm'],
              'Bring the go-live forward by one week to suit a board meeting',
              'No', 'Minus 1 week', 'None',
              'Declined. UAT sign-off would have been skipped. Reason put in writing.',
-             ROLES['lead'], date(2026, 5, 27)],
+             ROLES['lead'], due('4.4')],
         ],
         worked=worked, validate=('E', '"Yes,No,Partly"'))
 
@@ -128,30 +145,35 @@ def sheet_field_mapping(wb, worked):
          'Required?', 'Status', 'Signed off by', 'Date signed'],
         [26, 26, 28, 50, 11, 13, 20, 13],
         example=['client_name', 'Smith, John', 'First Name / Last Name',
-                 'Split on the comma into two fields', 'Yes', 'Mapped', ROLES['cdo'], date(2026, 4, 10)],
+                 'Split on the comma into two fields', 'Yes', 'Mapped', ROLES['cdo'], gate_dates()['3']],
         real=[
             ['client_name', 'Smith, John', 'First Name / Last Name',
-             'Split on the comma into two fields. Trim spaces.', 'Yes', 'Signed off', ROLES['cdo'], date(2026, 4, 10)],
+             'Split on the comma into two fields. Trim spaces.', 'Yes', 'Signed off', ROLES['cdo'], gate_dates()['3']],
             ['client_no', 'NW-4471', 'Client ID (unique key)',
-             'Use as the unique ID. Ties records and documents together.', 'Yes', 'Signed off', ROLES['cdo'], date(2026, 4, 10)],
+             'Use as the unique ID. Ties records and documents together.', 'Yes', 'Signed off', ROLES['cdo'], gate_dates()['3']],
             ['dob', '01/02/1950 (text)', 'Date of Birth',
-             'Parse text to date as MM/DD/YYYY. Ambiguous values go to the exception list.', 'Yes', 'Signed off', ROLES['cdo'], date(2026, 4, 10)],
+             'Parse text to date as MM/DD/YYYY. Ambiguous values go to the exception list.', 'Yes', 'Signed off', ROLES['cdo'], gate_dates()['3']],
             ['status_cd', 'A', 'Client Status',
-             'A to Active, I to Inactive, D to Discharged. Anything else to the exception list.', 'Yes', 'Signed off', ROLES['cdo'], date(2026, 4, 10)],
+             'A to Active, I to Inactive, D to Discharged. Anything else to the exception list.', 'Yes', 'Signed off', ROLES['cdo'], gate_dates()['3']],
             ['phone', '(856) 555-1212', 'Primary Phone',
-             'Strip formatting to digits only. Fewer than 10 digits to the exception list.', 'No', 'Signed off', ROLES['cdo'], date(2026, 4, 10)],
+             'Strip formatting to digits only. Fewer than 10 digits to the exception list.', 'No', 'Signed off', ROLES['cdo'], gate_dates()['3']],
             ['svc_type', 'home aide / HHA / H.H.A.', 'Service Type (picklist)',
-             'Map every free-text variant to one picklist value. Variant list held separately.', 'Yes', 'Signed off', ROLES['cdo'], date(2026, 4, 10)],
+             'Map every free-text variant to one picklist value. Variant list held separately.', 'Yes', 'Signed off', ROLES['cdo'], gate_dates()['3']],
             ['notes', 'free text, any length', 'Client Notes',
-             'Target truncates over 4,000 characters. Split the overflow into a linked note.', 'No', 'Signed off', ROLES['cdo'], date(2026, 5, 13)],
+             'Target truncates over 4,000 characters. Split the overflow into a linked note.', 'No', 'Signed off', ROLES['cdo'], due('5.4')],
             ['referral_src', 'word of mouth', 'Referral Source (custom)',
-             'Custom field added under CR-01.', 'No', 'Signed off', ROLES['cpm'], date(2026, 4, 10)],
+             'Custom field added under CR-01.', 'No', 'Signed off', ROLES['cpm'], gate_dates()['3']],
             ['(paper file)', 'consent form, scanned', 'Document: type, date, author, client link',
-             'Indexed by the scanning vendor to the four target metadata fields.', 'Yes', 'Signed off', ROLES['cdo'], date(2026, 4, 24)],
+             'Indexed by the scanning vendor to the four target metadata fields.', 'Yes', 'Signed off', ROLES['cdo'], gate_dates()['3']],
             ['legacy_sched', 'visit schedule history', '(not migrating)',
-             'Out of scope. Deferred to phase two under CR-02.', 'No', 'Excluded', ROLES['cpm'], date(2026, 4, 15)],
+             'Out of scope. Deferred to phase two under CR-02.', 'No', 'Excluded', ROLES['cpm'], due('3.1')],
         ],
         worked=worked, validate=('F', '"Not started,In review,Mapped,Signed off,Excluded"'))
+
+
+def exc(n):
+    """Exceptions are resolved while the client works the list in task 4.5."""
+    return business_days(task_window('4.5')[0], n)
 
 
 def sheet_exceptions(wb, worked):
@@ -164,21 +186,21 @@ def sheet_exceptions(wb, worked):
                  'Client to supply from the paper chart', 'Open', None],
         real=[
             ['E001', 'NW-4471', 'Date of Birth', 'Missing a required value', 'High',
-             'Supplied from the paper chart', 'Resolved', date(2026, 4, 28)],
+             'Supplied from the paper chart', 'Resolved', exc(0)],
             ['E002', 'NW-4471 / NW-8123', 'Client record', 'Possible duplicate: same name and date of birth',
-             'High', 'Confirmed a duplicate. Keep NW-4471, merge the visit history.', 'Resolved', date(2026, 4, 29)],
+             'High', 'Confirmed a duplicate. Keep NW-4471, merge the visit history.', 'Resolved', exc(1)],
             ['E003', 'NW-3290', 'Primary Phone', 'Three digits, not a valid number', 'Low',
-             'Leave blank and correct after go-live', 'Resolved', date(2026, 4, 29)],
+             'Leave blank and correct after go-live', 'Resolved', exc(1)],
             ['E004', 'NW-5567', 'Service Type', 'Free-text value not in the picklist', 'Medium',
-             'Map to Home Health Aide', 'Resolved', date(2026, 5, 1)],
+             'Map to Home Health Aide', 'Resolved', exc(3)],
             ['E005', 'D-2204', 'Client link', 'Document has no matching client record', 'High',
-             'Re-indexed to NW-4471 by the vendor', 'Resolved', date(2026, 5, 4)],
+             'Re-indexed to NW-4471 by the vendor', 'Resolved', exc(4)],
             ['E006', 'D-2210', 'Scan quality', 'Paper scan is unreadable', 'Medium',
-             'Vendor to re-scan at a higher resolution', 'Resolved', date(2026, 5, 11)],
+             'Vendor to re-scan at a higher resolution', 'Resolved', exc(5)],
             ['E007', 'NW-0099', 'Date of Birth', 'Date is 02/03/1948, format ambiguous', 'Medium',
-             'Confirmed as 3 February from the paper chart', 'Resolved', date(2026, 5, 6)],
+             'Confirmed as 3 February from the paper chart', 'Resolved', exc(2)],
             ['E008', '1,204 records', 'Date of Birth', 'Missing across a large batch', 'Medium',
-             'Accepted. Move blank, clean up after go-live. Logged as A004.', 'Accepted', date(2026, 3, 24)],
+             'Accepted. Move blank, clean up after go-live. Logged as A004.', 'Accepted', due('2.3')],
         ],
         worked=worked, validate=('G', '"Open,Resolved,Accepted,Excluded"'))
 
