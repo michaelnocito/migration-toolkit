@@ -50,7 +50,7 @@ FILLED = [
     ('J. Okafor', ROLES['cdo'], _G['4'], 'Exception sheet, 8 items, all answered'),
     ('Migration Lead', ROLES['lead'], _G['5'], 'Reconciliation, every row Pass'),
     ('A. Reyes', ROLES['cpm'], _G['6'], 'Sign-off sheet, 6 testers'),
-    ('', ROLES['cpm'], None, f'Pending. Post-load reconciliation runs to {_G["7"]:%d %B}.'),
+    ('', ROLES['cpm'], None, f'Pending. Go-live acceptance meeting {_G["7"]:%d %B}.'),
     ('', ROLES['cs'], None, f'Pending. Hypercare closes {_G["8"]:%d %B}.'),
 ]
 

@@ -234,7 +234,7 @@ def sheet_gates(wb, worked):
             # Stage 7 is still In Progress in the plan, so this gate is not signed yet.
             ['G7', 'Stage 7 — Freeze, Cutover, Bridge', 'Go-live accepted',
              '', ROLES['cpm'], None,
-             f'Pending. Post-load reconciliation runs to {g["7"]:%d %B}.'],
+             f'Pending. Go-live acceptance meeting {g["7"]:%d %B}.'],
             ['G8', 'Stage 8 — Hypercare and Close', 'Project closed and handed to Support',
              '', ROLES['cs'], None, f'Pending. Hypercare closes {g["8"]:%d %B}.'],
         ],

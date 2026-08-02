@@ -131,7 +131,8 @@ def sheet_plan(wb, rows, worked):
         if stage in ('1', '2', '3', '4', '5', '6', 'DD'):
             return 'Done', 1.0
         if stage == '7':
-            return ('Done', 1.0) if row['id'] in ('7.1', '7.2', '7.3', '7.4') else ('In Progress', 0.5)
+            # Through the bridge import. Reconciliation and the gate are still open.
+            return ('Done', 1.0) if row['id'] in ('7.1', '7.2', '7.3', '7.4', '7.5', '7.6') else ('In Progress', 0.5)
         if stage == '8':
             return ('In Progress', 0.3) if row['id'] in ('8.1', '8.2') else ('Not Started', 0)
         return 'Not Started', 0
@@ -164,8 +165,13 @@ def sheet_plan(wb, rows, worked):
 
 
 def _go_live():
-    """Read go-live off the plan rather than restating it, so it cannot drift."""
-    return next(r['finish'] for r in schedule() if r['id'] == '7.6')
+    """Read go-live off the plan rather than restating it, so it cannot drift.
+
+    Found by the gate flag, not by task number, so renumbering a stage cannot
+    silently point this at the wrong row.
+    """
+    return next(r['finish'] for r in schedule()
+                if r['gate'] and r['id'].startswith('7.'))
 
 
 def sheet_overview(wb, worked, last_row):

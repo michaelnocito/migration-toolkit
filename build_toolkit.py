@@ -61,7 +61,9 @@ TOP = Alignment(vertical='top')
 CLIENT = 'Northwind Care Services'
 LEGACY = 'CareTrack 4.2 (legacy)'
 TARGET = 'Meridian Care Platform'
-KICKOFF = date(2026, 3, 2)
+# Chosen so the worked example sits mid-cutover, with post-load reconciliation
+# running and the go-live gate still open. That is the state worth showing.
+KICKOFF = date(2026, 2, 23)
 
 ROLES = {
     'lead': 'Migration Lead',
@@ -112,7 +114,7 @@ PLAN = [
 
     ('5', 'Stage 5 — The Dry Run', 'lead', 0, '', 'migration-dry-run', False),
     ('5.1', 'Load everything into the sandbox', 'lead', 4, 'The whole set. A sample proves nothing about volume.', 'migration-dry-run', False),
-    ('5.2', 'Run the four checks', 'lead', 3, 'Counts, control totals, links, spot fidelity', 'migration-dry-run', False),
+    ('5.2', 'Run the six checks', 'lead', 4, 'Counts, control totals, links, spot fidelity, processability, integration', 'migration-dry-run', False),
     ('5.3', 'Log every break and how the loader behaves', 'lead', 3, 'The loader log you will still be using next project', 'migration-dry-run', False),
     ('5.4', 'Fix, reload and re-check', 'lead', 5, 'Repeat until the reconciliation is clean', 'migration-dry-run', False),
     ('5.5', 'GATE — clean reconciliation in sandbox', 'lead', 1, 'Issues documented, not just fixed', 'migration-dry-run', True),
@@ -126,11 +128,13 @@ PLAN = [
 
     ('7', 'Stage 7 — Freeze, Cutover and Bridge', 'lead', 0, '', 'migration-cutover', False),
     ('7.1', 'Agree and communicate the freeze window', 'cpm', 2, 'Everyone knows when the old system stops taking work', 'migration-cutover', False),
-    ('7.2', 'Take the final delta export', 'cit', 1, 'Everything added since the initial export', 'migration-cutover', False),
-    ('7.3', 'Cutover, in order', 'lead', 2, 'Records, then documents, then links', 'migration-cutover', False),
-    ('7.4', 'Bridge import', 'lead', 2, 'The gap closed, not left for later', 'migration-cutover', False),
-    ('7.5', 'Post-load reconciliation', 'lead', 2, 'The same checks as the dry run, on production', 'migration-cutover', False),
-    ('7.6', 'GATE — go-live accepted', 'cpm', 1, 'Numbers match, client accepts, together', 'migration-cutover', True),
+    ('7.2', 'Full cutover rehearsal, timed against the freeze window', 'lead', 3, 'The whole sequence run end to end, clock running. Proves it fits.', 'migration-cutover', False),
+    ('7.3', 'Take the final delta export', 'cit', 1, 'Everything added since the initial export', 'migration-cutover', False),
+    ('7.4', 'Go / no-go decision, with the fallback position named', 'cpm', 1, 'Who decides, on what evidence, and what happens if it is no', 'migration-cutover', False),
+    ('7.5', 'Cutover, in order', 'lead', 2, 'Records, then documents, then links', 'migration-cutover', False),
+    ('7.6', 'Bridge import', 'lead', 2, 'The gap closed, not left for later', 'migration-cutover', False),
+    ('7.7', 'Post-load reconciliation', 'lead', 2, 'The same six checks as the dry run, on production', 'migration-cutover', False),
+    ('7.8', 'GATE — go-live accepted', 'cpm', 1, 'Numbers match, client accepts, together', 'migration-cutover', True),
 
     ('8', 'Stage 8 — Hypercare and Close', 'lead', 0, '', 'migration-hypercare', False),
     ('8.1', 'Agree the hypercare window before you need it', 'cpm', 1, 'Length and route agreed in advance', 'migration-hypercare', False),
