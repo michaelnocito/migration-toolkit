@@ -11,6 +11,7 @@ Writes dist/Data-Migration-Toolkit.pdf
 """
 
 import os
+import re
 from datetime import datetime
 
 import openpyxl
@@ -25,7 +26,7 @@ from reportlab.platypus import (BaseDocTemplate, Frame, PageTemplate, Paragraph,
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(HERE, 'dist')
 SRC = os.path.join(DIST, 'Data-Migration-Toolkit-WORKED-EXAMPLE.xlsx')
-OUT = os.path.join(DIST, 'Data-Migration-Toolkit.pdf')
+OUT = os.environ.get('TOOLKIT_PDF_OUT') or os.path.join(DIST, 'Data-Migration-Toolkit.pdf')
 
 # House style, matching the workbook.
 INK = colors.HexColor('#1C1C1E')
@@ -302,11 +303,39 @@ def tab(wb, name, widths, title=None, note=None, skip_cols=(), stop_blank=True):
     return out
 
 
-def overview(wb):
+def progress(wb, formulas):
+    """Percent complete per stage, computed the same way the Overview formulas do.
+
+    openpyxl writes the formula but no cached result, so a workbook that has
+    never been opened in Excel reads back as None and the whole block vanishes
+    from the PDF. Read the task ID prefix out of each formula and count the
+    plan rows here, so the numbers still come from one place: the plan.
+    """
+    plan = list(wb['Migration Plan'].iter_rows(values_only=True))[1:]
+    ids = [(str(r[1] or ''), str(r[5] or '')) for r in plan]
+    done_all = [s for _, s in ids if s]
+
+    out = []
+    for row in formulas['Overview'].iter_rows(min_row=13, values_only=False):
+        label, cell = row[0].value, row[1].value
+        if not label or cell is None:
+            continue
+        m = re.search(r'\$B\$\d+:\$B\$\d+,"([^"]+)\*"', str(cell))
+        if m:
+            pre = m.group(1)
+            hit = [s for i, s in ids if i.startswith(pre)]
+            share = len([s for s in hit if s == 'Done']) / len(hit) if hit else 0
+        else:
+            share = len([s for s in done_all if s == 'Done']) / len(done_all) if done_all else 0
+        out.append([clean(label), pct(share)])
+    return out
+
+
+def overview(wb, formulas):
     ws = wb['Overview']
     rows = list(ws.iter_rows(values_only=True))
     facts = [[clean(r[0]), clean(r[1])] for r in rows[2:9] if r[0]]
-    prog = [[clean(r[0]), pct(r[1])] for r in rows[12:] if r[0] and r[1] is not None]
+    prog = progress(wb, formulas)
 
     ft = Table([[Paragraph(a, CELL_B), Paragraph(b, CELL)] for a, b in facts],
                colWidths=[1.1 * inch, 2.6 * inch])
@@ -336,10 +365,11 @@ def overview(wb):
 
 def build():
     wb = openpyxl.load_workbook(SRC, data_only=True)
+    formulas = openpyxl.load_workbook(SRC, data_only=False)
 
     story = cover()
     story.append(PageBreak())
-    story += overview(wb)
+    story += overview(wb, formulas)
     story.append(PageBreak())
     story += plan_pages(wb)
     story.append(PageBreak())
