@@ -38,7 +38,7 @@ function art(item, square) {
     '.counts{font-size:32px;color:#55555c;margin:0}' +
     `.by{position:absolute;left:${square ? 80 : 110}px;bottom:92px;font-size:26px;color:#85858c}` +
     '</style></head><body>' +
-    '<p class="kicker">The Analyst Prep Kit</p>' +
+    '<p class="kicker">Skill by Skill</p>' +
     '<h1>' + esc(item.title) + '</h1>' +
     '<div class="rule"></div>' +
     '<p class="counts">' + esc(item.counts) + '</p>' +
