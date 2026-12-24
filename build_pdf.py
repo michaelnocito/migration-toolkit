@@ -41,7 +41,7 @@ PAGE = landscape(letter)
 MARGIN = 0.5 * inch
 
 OWNER = 'Michael Nocito'
-CONTACT = 'hello.michaelnocito@gmail.com  ·  856-375-4371  ·  michaelnocito.github.io'
+CONTACT = 'hello.michaelnocito@gmail.com  ·  michaelnocito.github.io'
 
 
 def style(name, size, leading=None, color=INK, bold=False, space_after=0,
