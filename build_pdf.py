@@ -129,7 +129,7 @@ GATES = [
 ]
 
 CONTENTS = [
-    ('Migration Plan', '57 tasks across 8 stages, with owners, dates and predecessors'),
+    ('Migration Plan', '58 tasks, 49 in the 8 stages, with owners, dates, predecessors'),
     ('Overview', 'live percent complete by stage, driven off the plan'),
     ('Field Mapping', 'source field, target field, transformation rule, who signed it'),
     ('Exception Sheet', 'every record that could not go as-is, and the client decision on it'),
