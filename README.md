@@ -1,6 +1,6 @@
 # The Data Migration Toolkit
 
-The working sheets for running a data migration end to end: a 56-task plan
+The working sheets for running a data migration end to end: a 49-task plan
 across eight stages, eight sign-off gates, and the seven artefacts you keep as
 the paper trail — action log, change requests, field map, exception sheet,
 reconciliation, linkage check, gate sign-off.
@@ -40,7 +40,7 @@ attachment; the workbook is still the tool.
 **1. The plan follows the articles.** The task list is the eight stages from
 `analyst-prep-kit/guides/data-migration-stages`, not the five-step version in
 the original demo file. Profiling, the dry run and UAT were missing there and
-each is a stage with its own gate. 56 tasks, 8 gates, plus the digitization and
+each is a stage with its own gate. 49 tasks, 8 gates, plus the digitization and
 backfile workstreams.
 
 **2. The plan tab imports into Smartsheet.** Header on row 1, no merged cells,
